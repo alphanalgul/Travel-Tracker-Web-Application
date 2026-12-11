@@ -2,7 +2,7 @@
 
 Travel Tracker is a full-stack web application that allows users to register, log in, track the countries they have visited, manage a bucket list of countries they want to visit, view travel statistics, create photo galleries for visited countries, and use a travel planner to find hotels, transport options, and attractions for selected destinations.
 
-The application uses Node.js, Express.js, PostgreSQL, EJS templates, user sessions, file uploads, and the Geoapify API. It was developed to practice full-stack web development concepts such as authentication, database relationships, dynamic page rendering, REST-style routing, image upload handling, and API integration.
+Built using Node.js, Express.js, PostgreSQL, EJS, Multer and Axios, the application implements session-based authentication, relational database operations, dynamic page rendering, image upload handling and external API integration through Geoapify.
 
 ## Features
 
@@ -18,7 +18,6 @@ The application uses Node.js, Express.js, PostgreSQL, EJS templates, user sessio
 * PostgreSQL database integration for users, countries, bucket-list items, gallery sections, and photos
 * Dynamic frontend pages using EJS and custom CSS styling
 
-
 ## Technologies Used
 
 * Node.js
@@ -26,6 +25,8 @@ The application uses Node.js, Express.js, PostgreSQL, EJS templates, user sessio
 * EJS
 * PostgreSQL
 * bcrypt
+* express-session
+* express-flash
 * dotenv
 * Multer
 * Axios
@@ -35,13 +36,9 @@ The application uses Node.js, Express.js, PostgreSQL, EJS templates, user sessio
 * CSS
 * JavaScript
 
-## Purpose of the Project
+## Technical Implementation
 
-The main purpose of this project was to improve my full-stack web development skills by building a complete travel tracking application.
-
-Through this application, I practiced user authentication, password hashing, session management, PostgreSQL database operations, dynamic page rendering with EJS, file upload handling, image gallery management, travel statistics calculation, and external API integration using Geoapify.
-
-The project also helped me practice organizing a larger Express.js application with multiple features such as a world map, bucket list, travel statistics, photo gallery, and travel planner.
+The application combines user authentication, password hashing, session management, PostgreSQL database operations, dynamic page rendering with EJS, file upload handling, image gallery management, travel statistics calculation and external API integration using Geoapify. These features are integrated into a single Express.js application.
 
 ## Interfaces
 
@@ -215,50 +212,36 @@ The application formats the returned Geoapify data into a readable object contai
 
 ## Project Structure
 
+The main files and directories are organized as follows:
+
 ```text
 Travel-Tracker-Web-Application/
-│
-├── images/
-│   ├── registration.png
-│   ├── login.png
-│   ├── home.png
-│   ├── worldmap.png
-│   ├── bucketlist.png
-│   ├── travelstats.png
-│   ├── profile.png
-│   ├── gallery.png
-│   └── travel-planner.png
-│
-├── public/
-│   ├── uploads/
-│   ├── assets/
-│   ├── css/
-│   └── images/
-│
-├── views/
-│   ├── registration.ejs
-│   ├── login.ejs
-│   ├── home.ejs
-│   ├── worldmap.ejs
-│   ├── bucketlist.ejs
-│   ├── travelstats.ejs
-│   ├── profile.ejs
-│   ├── gallery.ejs
-│   └── travel-planner.ejs
-│
-├── .env.example
+├── images/                 # README screenshots
+├── public/                 # Static assets and stylesheets
+│   └── uploads/            # Local uploads (create during setup)
+├── views/                  # EJS templates
 ├── .gitignore
+├── README.md
+├── TravelTracker.js        # Application entry point
 ├── package.json
 ├── package-lock.json
-└── index.js
+└── queries.sql             # Existing SQL reference
 ```
 
+The local `.env` file is created during installation and is not committed to the repository.
+
 ## Installation
+
+### Prerequisites
+
+* Node.js and npm
+* PostgreSQL
+* A Geoapify API key for the travel planner
 
 ### 1. Clone the repository
 
 ```bash
-git clone https://github.com/your-username/Travel-Tracker-Web-Application.git
+git clone https://github.com/alphanalgul/Travel-Tracker-Web-Application.git
 cd Travel-Tracker-Web-Application
 ```
 
@@ -277,6 +260,8 @@ CREATE DATABASE travel_tracker;
 ```
 
 ### 4. Create the required tables
+
+Connect to the newly created `travel_tracker` database (for example, using the pgAdmin Query Tool). Run the six table definitions below on a new, empty database. Use this schema rather than executing the older `queries.sql` file as a complete installation script.
 
 ```sql
 CREATE TABLE users (
@@ -352,11 +337,13 @@ VALUES
 ('JP', 'Japan', 'Asia', TRUE);
 ```
 
-For full functionality, insert the full list of countries used by your world map.
+The three rows above are sample data only. They allow limited testing; they are not a complete country dataset. For full functionality, populate the table with all countries and territories supported by the world map, using matching country codes, continent values and statistics flags.
+
+Accurate travel statistics require the complete dataset. A full seed dataset is not included in these instructions.
 
 ### 6. Configure environment variables
 
-Create a `.env` file in the root directory of the project.
+Create a local `.env` file in the root directory of the project, using the following configuration as a template. Replace the placeholders with your own credentials and use a strong, randomly generated session secret.
 
 ```env
 DB_USER=postgres
@@ -370,23 +357,21 @@ SESSION_SECRET=your_session_secret_here
 GEOAPIFY_API_KEY=your_geoapify_api_key_here
 ```
 
-Also include a `.env.example` file with placeholder values so other users know which variables are required.
+Do not commit your actual `.env` file, database password, session secret or Geoapify API key to GitHub.
 
-```env
-DB_USER=your_database_user
-DB_HOST=localhost
-DB_NAME=your_database_name
-DB_PASSWORD=your_database_password
-DB_PORT=5432
+### 7. Create the upload directory
 
-SESSION_SECRET=your_session_secret
+Uploaded images are stored in `public/uploads/`. Since this directory is excluded from Git, create it if it does not already exist before starting the application.
 
-GEOAPIFY_API_KEY=your_geoapify_api_key
+The following command works from the project root on Windows, macOS and Linux with Node.js installed:
+
+```bash
+node -e "require('fs').mkdirSync('public/uploads', { recursive: true })"
 ```
 
 ## Git Ignore
 
-The project should include a `.gitignore` file to prevent private or unnecessary files from being uploaded.
+The repository uses `.gitignore` to exclude local configuration, installed dependencies and uploaded files.
 
 ```gitignore
 node_modules/
@@ -395,7 +380,7 @@ uploads/
 public/uploads/
 ```
 
-This prevents GitHub from uploading dependencies, environment variables, and uploaded user images.
+These rules prevent untracked matching files from being added to Git. They do not remove files that were previously committed.
 
 ## Running the Application
 
@@ -405,10 +390,16 @@ Start the application with:
 npm start
 ```
 
-If there is no start script, run:
+For development with automatic server restarts, use:
 
 ```bash
-node index.js
+npm run dev
+```
+
+Alternatively, run the entry point directly:
+
+```bash
+node TravelTracker.js
 ```
 
 Then open the application in your browser:
@@ -453,6 +444,8 @@ Example use case:
 
 Possible future improvements include:
 
+* Providing a complete country seed dataset and a synchronized database setup script
+* Strengthening upload validation, access control and session storage before public deployment
 * Adding search and filters for the photo gallery
 * Allowing users to edit gallery section titles and descriptions
 * Adding badges and achievements
