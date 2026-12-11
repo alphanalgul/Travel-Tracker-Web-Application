@@ -1,4 +1,14 @@
 {
+  "name": "travel-tracker-web-application",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Full-stack travel tracking and planning web application",
+  "main": "TravelTracker.js",
+  "type": "module",
+  "scripts": {
+    "start": "node TravelTracker.js",
+    "dev": "nodemon TravelTracker.js"
+  },
   "dependencies": {
     "axios": "^1.18.1",
     "bcrypt": "^6.0.0",
